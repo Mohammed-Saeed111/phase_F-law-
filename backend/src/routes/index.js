@@ -1,0 +1,34 @@
+import { Router } from 'express';
+import { protect, adminOnly } from '../middlewares/auth.middleware.js';
+import * as auth from '../controllers/auth.controller.js';
+import * as a from '../controllers/admin.controller.js';
+import * as c from '../controllers/content.controller.js';
+const r = Router();
+r.get('/health', (req, res) => res.json({ success: true, message: 'Phase F API 🚀', time: new Date() }));
+// Auth
+r.post('/auth/login', auth.login);
+r.post('/auth/refresh', auth.refresh);
+r.post('/auth/logout', auth.logout);
+r.get('/auth/me', protect, auth.getMe);
+// Everything below is admin-only
+const g = [protect, adminOnly()];
+r.get('/admin/overview', ...g, a.overview);
+r.get('/admin/analytics', ...g, a.analytics);
+r.get('/admin/subscriptions', ...g, a.subscriptions);
+r.patch('/admin/subscriptions/:id', ...g, a.updateSubscription);
+r.get('/admin/users', ...g, a.listUsers);
+r.patch('/admin/users/:id', ...g, a.updateUser);
+r.get('/admin/verifications', ...g, c.verifications);
+r.patch('/admin/verifications/:id', ...g, c.reviewVerification);
+r.get('/admin/articles', ...g, c.articles);
+r.post('/admin/articles', ...g, c.createArticle);
+r.patch('/admin/articles/:id', ...g, c.updateArticle);
+r.delete('/admin/articles/:id', ...g, c.deleteArticle);
+r.get('/admin/videos', ...g, c.videos);
+r.patch('/admin/videos/:id', ...g, c.updateVideo);
+r.get('/admin/reviews', ...g, a.reviews);
+r.patch('/admin/reviews/:id', ...g, a.moderateReview);
+r.get('/admin/health', ...g, a.health);
+r.get('/admin/roadmap', ...g, c.roadmap);
+r.post('/admin/notify', protect, c.notifyMe);
+export default r;
